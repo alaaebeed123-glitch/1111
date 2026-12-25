@@ -1,0 +1,745 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user profile document synced upon Google sign-in.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the signed-in user."
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 120,
+          "description": "User display name."
+        },
+        "email": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 180,
+          "description": "Verified email address (PII, owner-only)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when profile was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last profile update."
+        }
+      },
+      "required": ["uid", "displayName", "email", "createdAt", "updatedAt"]
+    },
+    "AdminAccount": {
+      "title": "AdminAccount",
+      "description": "Explicit academy administrator record (in addition to the bootstrapped primary admin email).",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 180
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "name", "createdAt", "updatedAt"]
+    },
+    "AcademyTeacher": {
+      "title": "AcademyTeacher",
+      "description": "Authorized academy teacher account keyed by normalized lowercase Google email.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 180,
+          "description": "Normalized lowercase Google email matching document ID."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "specialty": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "disabled"]
+        },
+        "uid": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "photoURL": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "createdBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["email", "name", "specialty", "notes", "status", "createdBy", "createdAt", "updatedAt"]
+    },
+    "AcademyStudent": {
+      "title": "AcademyStudent",
+      "description": "Academy student account linked by Google email, assigned to a teacher, and storing cross-program checkpoints.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "studentEmail": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 180
+        },
+        "teacherEmail": {
+          "type": "string",
+          "maxLength": 180
+        },
+        "teacherName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "teacherUid": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "level": {
+          "type": "string",
+          "enum": ["foundation", "memorization"]
+        },
+        "goal": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "archived"]
+        },
+        "mushafSurahId": {
+          "type": "number"
+        },
+        "mushafSurahName": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "mushafAyahNum": {
+          "type": "number"
+        },
+        "mushafPage": {
+          "type": "number"
+        },
+        "tajweed": {
+          "type": "object"
+        },
+        "reading": {
+          "type": "object"
+        },
+        "book": {
+          "type": "object"
+        },
+        "createdBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "studentEmail",
+        "teacherEmail",
+        "teacherName",
+        "teacherUid",
+        "level",
+        "goal",
+        "notes",
+        "status",
+        "createdBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AcademyReport": {
+      "title": "AcademyReport",
+      "description": "Student-visible session report authored by a teacher or admin (without heavy base64 images).",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "studentId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "studentName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "studentEmail": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 180
+        },
+        "teacherEmail": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 180
+        },
+        "teacherName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "academyTitle": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "sessionDate": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 20
+        },
+        "surahSummary": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "overallRating": {
+          "type": "string",
+          "enum": ["excellent", "very_good", "good", "needs_focus"]
+        },
+        "newHifzToday": {
+          "type": "string",
+          "maxLength": 1500
+        },
+        "reviewToday": {
+          "type": "string",
+          "maxLength": 1500
+        },
+        "tajweedLesson": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "readingLesson": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "nextHifz": {
+          "type": "string",
+          "maxLength": 1500
+        },
+        "nextReview": {
+          "type": "string",
+          "maxLength": 1500
+        },
+        "teacherNote": {
+          "type": "string",
+          "maxLength": 3000
+        },
+        "mistakesMeta": {
+          "type": "array"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "studentId",
+        "studentName",
+        "studentEmail",
+        "teacherEmail",
+        "teacherName",
+        "academyTitle",
+        "sessionDate",
+        "surahSummary",
+        "overallRating",
+        "newHifzToday",
+        "reviewToday",
+        "tajweedLesson",
+        "readingLesson",
+        "nextHifz",
+        "nextReview",
+        "teacherNote",
+        "mistakesMeta",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "StudentProfile": {
+      "title": "StudentProfile",
+      "description": "Student profile and curriculum checkpoints owned by a single teacher.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "level": {
+          "type": "string",
+          "enum": ["foundation", "memorization"]
+        },
+        "goal": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "tajweed": {
+          "type": "object"
+        },
+        "reading": {
+          "type": "object"
+        },
+        "whiteboard": {
+          "type": "object"
+        },
+        "book": {
+          "type": "object"
+        },
+        "clientUpdatedAt": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "ownerId", "name", "level", "goal", "notes", "clientUpdatedAt", "createdAt", "updatedAt"]
+    },
+    "SessionReport": {
+      "title": "SessionReport",
+      "description": "Lightweight session report record without base64 images (keeps documents well under 1MB).",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "studentName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "teacherName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "academyTitle": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "sessionDate": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 20
+        },
+        "surahSummary": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "overallRating": {
+          "type": "string",
+          "enum": ["excellent", "very_good", "good", "needs_focus"]
+        },
+        "newHifzToday": {
+          "type": "string",
+          "maxLength": 1500
+        },
+        "reviewToday": {
+          "type": "string",
+          "maxLength": 1500
+        },
+        "tajweedLesson": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "islamicLesson": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "readingLesson": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "nextHifz": {
+          "type": "string",
+          "maxLength": 1500
+        },
+        "nextReview": {
+          "type": "string",
+          "maxLength": 1500
+        },
+        "teacherNote": {
+          "type": "string",
+          "maxLength": 3000
+        },
+        "surahEntries": {
+          "type": "object"
+        },
+        "skillRatings": {
+          "type": "object"
+        },
+        "mistakesMeta": {
+          "type": "array"
+        },
+        "whiteboardMeta": {
+          "type": "array"
+        },
+        "clientUpdatedAt": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "studentName",
+        "teacherName",
+        "academyTitle",
+        "sessionDate",
+        "surahSummary",
+        "overallRating",
+        "newHifzToday",
+        "reviewToday",
+        "tajweedLesson",
+        "islamicLesson",
+        "readingLesson",
+        "nextHifz",
+        "nextReview",
+        "teacherNote",
+        "mistakesMeta",
+        "whiteboardMeta",
+        "clientUpdatedAt",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ScheduleSession": {
+      "title": "ScheduleSession",
+      "description": "Weekly recurring lesson slot belonging to a teacher.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "day": {
+          "type": "string",
+          "enum": ["saturday", "sunday", "monday", "tuesday", "wednesday", "thursday", "friday"]
+        },
+        "startTime": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 8,
+          "pattern": "^\\d{1,2}:\\d{2}$"
+        },
+        "durationMin": {
+          "type": "number"
+        },
+        "studentName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "studentKey": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "isExternalStudent": {
+          "type": "boolean"
+        },
+        "subjectKind": {
+          "type": "string",
+          "enum": ["mushaf", "reading", "tajweed", "books", "whiteboard", "custom"]
+        },
+        "customSubject": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 800
+        },
+        "status": {
+          "type": "string",
+          "enum": ["scheduled", "done", "postponed", "absent"]
+        },
+        "clientUpdatedAt": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "day",
+        "startTime",
+        "durationMin",
+        "studentName",
+        "isExternalStudent",
+        "subjectKind",
+        "note",
+        "status",
+        "clientUpdatedAt",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AcademySchedule": {
+      "title": "AcademySchedule",
+      "description": "Shared weekly academy lesson slot visible to Admin, assigned Teacher, and assigned Student.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "studentId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "studentName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "studentEmail": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 180
+        },
+        "teacherEmail": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 180
+        },
+        "teacherName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "day": {
+          "type": "string",
+          "enum": ["saturday", "sunday", "monday", "tuesday", "wednesday", "thursday", "friday"]
+        },
+        "startTime": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 8,
+          "pattern": "^\\d{1,2}:\\d{2}$"
+        },
+        "durationMin": {
+          "type": "number"
+        },
+        "subjectKind": {
+          "type": "string",
+          "enum": ["mushaf", "reading", "tajweed", "books", "whiteboard", "custom"]
+        },
+        "customSubject": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 800
+        },
+        "status": {
+          "type": "string",
+          "enum": ["scheduled", "done", "postponed", "absent"]
+        },
+        "createdBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "studentId",
+        "studentName",
+        "studentEmail",
+        "teacherEmail",
+        "teacherName",
+        "day",
+        "startTime",
+        "durationMin",
+        "subjectKind",
+        "note",
+        "status",
+        "createdBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminAccount" },
+      "description": "Explicit academy administrators allowlist (admin read/write only)."
+    },
+    "/academyTeachers/{teacherEmail}": {
+      "schema": { "$ref": "#/entities/AcademyTeacher" },
+      "description": "Authorized teachers keyed by lowercase Google email (admin manages; teacher reads own record)."
+    },
+    "/academyStudents/{studentId}": {
+      "schema": { "$ref": "#/entities/AcademyStudent" },
+      "description": "Multi-tenant student accounts linked to Google emails and assigned teachers."
+    },
+    "/academyReports/{reportId}": {
+      "schema": { "$ref": "#/entities/AcademyReport" },
+      "description": "Session reports accessible to admin, authoring teacher, and the target student."
+    },
+    "/academySchedules/{sessionId}": {
+      "schema": { "$ref": "#/entities/AcademySchedule" },
+      "description": "Weekly academy class schedule accessible to admin, assigned teacher, and assigned student."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profile document (owner read/write only)."
+    },
+    "/users/{userId}/students/{studentId}": {
+      "schema": { "$ref": "#/entities/StudentProfile" },
+      "description": "Teacher-owned student profiles and curriculum checkpoints."
+    },
+    "/users/{userId}/reports/{reportId}": {
+      "schema": { "$ref": "#/entities/SessionReport" },
+      "description": "Teacher-owned session report records (no base64 blobs)."
+    },
+    "/users/{userId}/schedule/{sessionId}": {
+      "schema": { "$ref": "#/entities/ScheduleSession" },
+      "description": "Teacher-owned weekly schedule sessions."
+    }
+  }
+}
